@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### New: `@intijs/adapter-medusa`, a Medusa catalog for stores
+
+- **`medusaCatalogSource`** reads Medusa 2's Store API with a publishable key: products by handle, variants with their options, prices of a region (with or without the taxes Medusa computes), stock of the key's sales channel, product categories as collections (a category lists its descendants), translated fields through `x-medusa-locale`, and the sitemap.
+- **Nothing faked.** The Store API has no price range, price sort, attribute filters, stock filter or facets: those queries are answered without them, warn once, and `source.unsupported` lists them.
+- **`medusaPurgeRoute`** plus a Medusa subscriber (`medusa/inti-purge.ts`) that names the products touched by product, variant, stock and order events and signs the notice like `catalogPurgeRoute`; categories, price lists and deletions drop the whole catalog.
+- Not yet: a cart contract (Medusa's carts and checkout), and a run against a live Medusa server.
+
 ### Vercel and Cloudflare: shared caches and purges by page
 
 - **`intiDelivery({ cdn: { platform: 'vercel' | 'cloudflare' } })`** adds the CDN's own `Vercel-CDN-Cache-Control` / `Cloudflare-CDN-Cache-Control` with `max-age` (Cloudflare ignores `stale-while-revalidate` and `stale-if-error` next to `s-maxage`, so a Cloudflare edge never served a stale page while the origin was down) and tags each page with `Vercel-Cache-Tag` / `Cache-Tag`. `tagHeader` names another header; `cdnTag` turns a tag that is not plain ASCII into a stable hash.

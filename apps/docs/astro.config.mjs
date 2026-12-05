@@ -69,6 +69,7 @@ export default defineConfig({
             { label: 'Kitsuden', link: '/adapters/kitsuden/' },
             { label: 'Keystatic', link: '/adapters/keystatic/' },
             { label: 'Odoo (catalog)', link: '/adapters/odoo/' },
+            { label: 'Medusa (catalog)', link: '/adapters/medusa/' },
             { label: 'Introspection', link: '/adapters/introspection/' },
           ],
         },

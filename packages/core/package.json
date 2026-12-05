@@ -192,7 +192,7 @@
     "typescript": "^5.7.3"
   },
   "optionalDependencies": {
-    "ws": "^8.18.0"
+    "ws": "^8.23.1"
   },
   "dependencies": {
     "@unocss/astro": "^66.6.1",

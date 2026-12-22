@@ -139,7 +139,14 @@ export function createOdooClient(options: OdooClientOptions): OdooClient {
 
     async function executeKw<T>(model: string, method: string, kwargs: Record<string, unknown>, call: CallOptions): Promise<T> {
         const id = await userId();
-        const args = call.ids ? [call.ids] : [];
+        const args: unknown[] = call.ids ? [call.ids] : [];
+        // By position: up to Odoo 18 `create` over RPC reads only that, and models name these arguments differently
+        const values = method === 'create' ? 'vals_list' : method === 'write' ? 'vals' : null;
+        if (values && values in kwargs) {
+            const { [values]: first, ...rest } = kwargs;
+            args.push(first);
+            kwargs = rest;
+        }
         const context = { ...options.context, ...call.context };
         return jsonrpc<T>('object', 'execute_kw', [options.database, id, await keys.current(), model, method, args, { ...kwargs, context }], call.read);
     }
@@ -148,6 +155,12 @@ export function createOdooClient(options: OdooClientOptions): OdooClient {
         if (protocol === 'jsonrpc') return executeKw<T>(model, method, kwargs, callOptions);
         try {
             const result = await json2<T>(model, method, kwargs, callOptions);
+            // Odoo 18 with a website does not answer 404: it redirects /json/… to its login page
+            if (isPage(result)) {
+                if (options.protocol === 'json2') throw new Error('[odoo] /json/2 answered a web page: this Odoo has no JSON-2 (it needs 19 or later).');
+                protocol = 'jsonrpc';
+                return executeKw(model, method, kwargs, callOptions);
+            }
             protocol = 'json2';
             return result;
         } catch (error) {
@@ -173,6 +186,9 @@ export function createOdooClient(options: OdooClientOptions): OdooClient {
             call(model, 'fields_get', { attributes }, { read: true })
     };
 }
+
+/** An HTML document where JSON was asked for */
+const isPage = (result: unknown) => typeof result === 'string' && /^\s*<(!doctype|html)\b/i.test(result);
 
 /** Puts Odoo's own message in the error, which says what is wrong (a missing field, a rule) */
 function withOdooMessage(error: unknown): unknown {

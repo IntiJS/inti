@@ -8,7 +8,7 @@
  * prices with taxes, free stock, images through the proxy, an order, the JSON-RPC fallback and a
  * key rotation. It is destroyed at the end.
  *
- * Usage: node scripts/odoo-check.mjs [19|20] [--keep]
+ * Usage: node scripts/odoo-check.mjs [18|19|20] [--keep]
  *        Requires Docker and `npm run build`.
  */
 
@@ -22,6 +22,8 @@ const COMPOSE = join(ROOT, 'scripts/odoo-check/docker-compose.yml');
 const ENDPOINT = 'http://127.0.0.1:43590';
 const DATABASE = 'inti';
 const version = process.argv.find((arg) => /^\d+$/.test(arg)) ?? '19';
+/** JSON-2 came with Odoo 19: before it, everything goes through JSON-RPC */
+const json2 = Number(version) >= 19;
 const keep = process.argv.includes('--keep');
 const env = { ...process.env, ODOO_VERSION: version };
 
@@ -106,7 +108,7 @@ print('KEY=' + key)
 
     const odoo = await import(pathToFileURL(join(ROOT, 'packages/adapter-odoo/dist/index.js')).href);
     const { createCacheManager } = await import(pathToFileURL(join(ROOT, 'packages/core/dist/cache/index.js')).href);
-    const client = odoo.createOdooClient({ url: ENDPOINT, database: DATABASE, apiKey });
+    const client = odoo.createOdooClient({ url: ENDPOINT, database: DATABASE, apiKey, login: 'admin' });
 
     // ---------- the shop's data, as an employee would enter it ----------
     const create = async (model, values, context) => {
@@ -161,9 +163,9 @@ print('KEY=' + key)
     const priceWithTax = (amount) => (taxId ? Math.round(amount * 121) / 100 : amount);
 
     // ---------- checks ----------
-    await check(`JSON-2 is used on Odoo ${version}`, async () => {
+    await check(`${json2 ? 'JSON-2' : 'JSON-RPC'} is used on Odoo ${version}`, async () => {
         await client.searchCount('product.template', []);
-        equal(client.protocol, 'json2', 'protocol');
+        equal(client.protocol, json2 ? 'json2' : 'jsonrpc', 'protocol');
     });
 
     await check('detection: stock, website, storable flag and the tax flag are found by their fields', async () => {
@@ -245,9 +247,26 @@ print('KEY=' + key)
     await check('JSON-RPC works as the fallback, with the login', async () => {
         const rpc = odoo.createOdooClient({ url: ENDPOINT, database: DATABASE, apiKey, protocol: 'jsonrpc', login: 'admin' });
         equal((await rpc.searchCount('product.template', [['default_code', '=', 'MUG-1']])) , 1, 'count');
+        const order = await odoo.createOdooOrder(rpc, { customer: { email: 'rpc@example.invalid', name: 'Rpc' }, lines: [{ reference: 'MUG-1', quantity: 1 }] });
+        equal(order.total, priceWithTax(10), 'order total');
     });
 
-    await check('a key is rotated: the new one works and the old one is refused', async () => {
+    await check("the company's default of tax-included prices is followed: the tax is not added twice", async () => {
+        const [company] = await client.searchRead('res.company', [], ['account_price_include'], { limit: 1 });
+        const setDefault = (value) => client.call('res.company', 'write', { vals: { account_price_include: value } }, { ids: [company.id] });
+        await setDefault('tax_included');
+        try {
+            const shop = odoo.odooCatalogSource({ client });
+            equal((await shop.getItem('MUG-1'))?.price?.amount, 10, 'price shown');
+            const order = await odoo.createOdooOrder(client, { customer: { email: 'included@example.invalid', name: 'Included' }, lines: [{ reference: 'MUG-1', quantity: 1 }] });
+            equal(order.total, 10, 'order total');
+        } finally {
+            await setDefault(company.account_price_include);
+        }
+    });
+
+    // Generating a key with a key is Odoo 19's API
+    if (json2) await check('a key is rotated: the new one works and the old one is refused', async () => {
         let current = apiKey;
         const store = { current: () => current, save: (key) => void (current = key) };
         const rotating = odoo.createOdooClient({ url: ENDPOINT, database: DATABASE, apiKey: store });

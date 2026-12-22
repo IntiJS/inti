@@ -6,7 +6,7 @@ const agentPrompt = `Set up Inti (https://github.com/intijs/inti) for me. Inti i
 npm yet: do not run \`npm install @intijs/...\`, \`npm create inti\` or \`npx inti\`.
 
 1. Clone https://github.com/intijs/inti.git next to this project. In the clone run
-   \`npm install\` and then \`npm run build\`. It needs Node 22.12 or later.
+   \`npm install\` and then \`npm run build\`. It needs Node 22.23.4 or later.
 2. Before writing any code, read AGENTS.md and llms.txt in the clone. AGENTS.md is
    the canonical setup: if another document disagrees with it, AGENTS.md is right.
 3. For a new site, run this from the folder that contains the clone:
@@ -28,7 +28,7 @@ const steps = [
   {
     n: 1,
     title: 'Clone and build',
-    text: 'The packages are built from the repository. You need git and Node 22.12 or later.',
+    text: 'The packages are built from the repository. You need git and Node 22.23.4 or later.',
     commands: ['git clone https://github.com/intijs/inti.git', 'cd inti && npm install && npm run build && cd ..'],
   },
   {

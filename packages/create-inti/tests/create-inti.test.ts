@@ -117,15 +117,19 @@ describe('generateProject', () => {
 
 describe('nodeVersionError', () => {
     test('accepts the minimum version and later ones', () => {
-        for (const version of ['v22.12.0', 'v22.19.0', 'v23.0.0', 'v24.1.0']) expect(nodeVersionError(version)).toBeUndefined();
+        for (const version of ['v22.23.4', 'v22.24.0', 'v23.0.0', 'v24.1.0']) expect(nodeVersionError(version)).toBeUndefined();
     });
 
     test('rejects earlier ones with a clear message', () => {
-        for (const version of ['v18.20.0', 'v20.19.0', 'v22.11.0']) expect(nodeVersionError(version)).toContain(version);
+        for (const version of ['v18.20.0', 'v20.19.0', 'v22.12.0', 'v22.23.3']) expect(nodeVersionError(version)).toContain(version);
     });
 
     test('the Astro version is pinned: an open range would change the Node version needed', () => {
         expect(VERSIONS.astro.startsWith('~')).toBe(true);
+    });
+
+    test('the node adapter is pinned with it: a later minor may need a later Astro', () => {
+        expect(VERSIONS.node.startsWith('~')).toBe(true);
     });
 });
 

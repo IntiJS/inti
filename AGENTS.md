@@ -39,7 +39,7 @@ Inti has no database dependency. The local fallback is a JSON file, so nothing h
 
 **Not on npm yet.** The packages will be published under `@intijs`. Until then `npm install @intijs/…`, `npm create inti@latest` and `npx inti` do not work: install from git, as the README's "Quick start" and "Installation" sections describe. Never tell a user to run those commands as if they worked today.
 
-`node inti/scripts/scaffold-local.mjs my-site`, run from the folder that contains a built clone (Node 22.12 or later; `npm create inti@latest` once published), generates this setup (`--cms wordpress|kitsuden|strapi|keystatic|local`, `--yes` for no prompts), with one structural difference: the CMS connection lives in `src/lib/cms.ts`, which exports `readPage(slug)`, instead of inside the page.
+`node inti/scripts/scaffold-local.mjs my-site`, run from the folder that contains a built clone (Node 22.23.4 or later; `npm create inti@latest` once published), generates this setup (`--cms wordpress|kitsuden|strapi|keystatic|local`, `--yes` for no prompts), with one structural difference: the CMS connection lives in `src/lib/cms.ts`, which exports `readPage(slug)`, instead of inside the page.
 
 ```bash
 # @intijs/core and the adapter, installed from git (README → Installation). Once published:

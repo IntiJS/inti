@@ -16,7 +16,7 @@ Once published:
 npm create inti@latest
 ```
 
-Requires Node 22.12 or later. It asks for your CMS and generates the complete setup: Astro adapter, actions, block registry and a starter block.
+Requires Node 22.23.4 or later. It asks for your CMS and generates the complete setup: Astro adapter, actions, block registry and a starter block.
 
 With no CMS it ships sample content you can edit straight away: `npm run dev`, double-click the heading, press Enter.
 

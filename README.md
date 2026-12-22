@@ -20,7 +20,7 @@ Inti is an open-source layer for [Astro](https://astro.build) sites: your conten
 
 ## 🛠️ Quick start (works today)
 
-You need git and Node 22.12 or later.
+You need git and Node 22.23.4 or later.
 
 ```bash
 git clone https://github.com/intijs/inti.git
@@ -86,7 +86,7 @@ Set up Inti (https://github.com/intijs/inti) for me. Inti is in beta and is NOT 
 npm yet: do not run `npm install @intijs/...`, `npm create inti` or `npx inti`.
 
 1. Clone https://github.com/intijs/inti.git next to this project. In the clone run
-   `npm install` and then `npm run build`. It needs Node 22.12 or later.
+   `npm install` and then `npm run build`. It needs Node 22.23.4 or later.
 2. Before writing any code, read AGENTS.md and llms.txt in the clone. AGENTS.md is
    the canonical setup: if another document disagrees with it, AGENTS.md is right.
 3. For a new site, run this from the folder that contains the clone:
@@ -185,7 +185,7 @@ Inti is a **layer over the CMS you already have**. It has no admin UI, no user m
 
 ### Astro compatibility
 
-Works with **Astro 5, 6 and 7**, checked in CI for each major. `create-inti` generates an Astro 7 project and requires Node 22.12 or later. No database dependency, so nothing here is affected by Astro deprecating `@astrojs/db`.
+Works with **Astro 5, 6 and 7**, checked in CI for each major. `create-inti` generates an Astro 7 project and requires Node 22.23.4 or later. No database dependency, so nothing here is affected by Astro deprecating `@astrojs/db`.
 
 ## 🛠️ Manual setup (WordPress)
 

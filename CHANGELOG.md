@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### `create-inti`: projects install again, on Astro 7.5
+
+- **Astro `~7.5.3` and `@astrojs/node` `~11.2.2`, pinned together.** Astro was pinned to 7.3 and the adapter was not: since `@astrojs/node` 11.2 needs Astro 7.5, `npm install` failed with `ERESOLVE` in every new project.
+- **Node 22.23.4 or later**, which Astro 7.5 requires. `create-inti` checks it down to the patch, and says so before writing anything.
+
 ### New: `@intijs/adapter-medusa`, a Medusa catalog for stores
 
 - **`medusaCatalogSource`** reads Medusa 2's Store API with a publishable key: products by handle, variants with their options, prices of a region (with or without the taxes Medusa computes), stock of the key's sales channel, product categories as collections (a category lists its descendants), translated fields through `x-medusa-locale`, and the sitemap.

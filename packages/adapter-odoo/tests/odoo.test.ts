@@ -2,6 +2,7 @@ import { describe, test, expect } from 'bun:test';
 import {
     createOdooClient,
     applyTaxes,
+    detectOdoo,
     odooSlug,
     referenceFromSlug,
     parseOdooNotice,
@@ -61,6 +62,28 @@ describe('client', () => {
         expect(odoo.calls.map((call) => call.headers.Authorization)).toEqual(['bearer old', 'bearer new']);
     });
 
+    test('Odoo 18 with a website answers /json/2 with its login page: JSON-RPC is used', async () => {
+        const fetch = (async (input: string, init: RequestInit = {}) => {
+            if (String(input).includes('/json/2/')) return new Response('<!DOCTYPE html>\n<html><title>Login</title></html>', { headers: { 'content-type': 'text/html' } });
+            const { params } = JSON.parse(String(init.body));
+            return new Response(JSON.stringify({ result: params.service === 'common' ? 2 : [{ id: 7 }] }), { headers: { 'content-type': 'application/json' } });
+        }) as unknown as typeof globalThis.fetch;
+        const client = createOdooClient({ url: 'https://erp.test', database: 'db', login: 'admin', apiKey: 'k', fetch });
+        expect(await client.searchRead('res.partner', [], ['id'])).toEqual([{ id: 7 }]);
+        expect(client.protocol).toBe('jsonrpc');
+    });
+
+    test('over JSON-RPC, create and write send their values by position', async () => {
+        const odoo = server((call) => ({ body: { result: call.body.params.service === 'common' ? 2 : [9] } }));
+        const client = createOdooClient({ url: 'https://erp.test', database: 'db', login: 'admin', apiKey: 'k', protocol: 'jsonrpc', fetch: odoo.fetch });
+        await client.call('res.partner', 'create', { vals_list: [{ name: 'A' }] });
+        const args = odoo.calls.at(-1)!.body.params.args;
+        expect(args[5]).toEqual([[{ name: 'A' }]]);
+        expect(args[6]).toEqual({ context: {} });
+        await client.call('res.partner', 'write', { vals: { name: 'B' } }, { ids: [9] });
+        expect(odoo.calls.at(-1)!.body.params.args[5]).toEqual([[9], { name: 'B' }]);
+    });
+
     test("Odoo's own message ends up in the error", async () => {
         const odoo = server(() => ({ status: 422, body: { name: 'odoo.exceptions.ValidationError', message: 'Invalid field foo' } }));
         const client = createOdooClient({ url: 'https://erp.test', apiKey: 'k', fetch: odoo.fetch });
@@ -98,6 +121,15 @@ describe('catalog helpers', () => {
         expect(applyTaxes(121, [{ ...vat, price_include: true }], 'excluded', 'price_include')).toBe(100);
         expect(applyTaxes(121, [{ ...vat, price_include_override: 'tax_included' }], 'included', 'price_include_override')).toBe(121);
         expect(applyTaxes(100, [{ id: 2, amount: 2, amount_type: 'fixed' }], 'included', null)).toBe(102);
+    });
+
+    test('Odoo 18+: the tax flag is the computed one, which follows the company default', async () => {
+        const fields = { 'account.tax': { price_include: {}, price_include_override: {} } } as Record<string, object>;
+        const client = { fieldsGet: async (model: string) => fields[model] ?? {} } as any;
+        // price_include_override is empty when the company as a whole has tax-included prices
+        expect((await detectOdoo(client)).taxIncludeField).toBe('price_include');
+        const tax = { id: 1, amount: 7, amount_type: 'percent', price_include: true, price_include_override: false as const };
+        expect(applyTaxes(107, [tax], 'included', 'price_include')).toBe(107);
     });
 
     test("Odoo's webhook body: by reference, else by template id, else everything", () => {

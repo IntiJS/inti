@@ -15,21 +15,23 @@ import { STORE_ACTIONS, STORE_ASTRO_CONFIG, STORE_DEPENDENCIES, STORE_ENV, STORE
 
 /** Dependency versions for the generated project */
 export const VERSIONS = {
-    // Pinned to 7.3: Astro 7.4 requires Node 22.23.4, and a `^` would make the same command
-    // generate something that does not start depending on when it runs
-    astro: '~7.3.8',
+    // Both pinned to a minor, and raised together: a `^` would make the same command generate
+    // something that does not install or start depending on when it runs. A minor of Astro may
+    // need a later Node (see MIN_NODE), and one of the adapter a later Astro (11.2 needs 7.5)
+    astro: '~7.5.3',
     // The node adapter has its own major: Astro 7 → @astrojs/node 11
-    node: '^11.1.0',
+    node: '~11.2.2',
     inti: '^0.1.0'
 };
 
 /** The Node version required by the Astro version in `VERSIONS` */
-export const MIN_NODE = [22, 12];
+export const MIN_NODE = [22, 23, 4];
 
 /** A message if this Node version cannot run the generated project */
 export function nodeVersionError(version) {
-    const [major, minor] = version.replace(/^v/, '').split('.').map(Number);
-    if (major > MIN_NODE[0] || (major === MIN_NODE[0] && minor >= MIN_NODE[1])) return undefined;
+    const parts = version.replace(/^v/, '').split('.').map((part) => parseInt(part, 10));
+    const different = MIN_NODE.findIndex((minimum, i) => parts[i] !== minimum);
+    if (different === -1 || parts[different] > MIN_NODE[different]) return undefined;
     return `Inti needs Node ${MIN_NODE.join('.')} or later, and you have ${version}.`;
 }
 

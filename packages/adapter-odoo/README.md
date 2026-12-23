@@ -25,8 +25,8 @@ export const products = cachedCatalogSource(odooCatalogSource({ client: odoo }),
 export const catalog = createCatalog([products]);
 ```
 
-- **JSON-2 first.** Odoo 19+ is read through `POST /json/2/<model>/<method>` with the key as `bearer` and the database in `X-Odoo-Database`. An older Odoo answers 404 there, and the client switches to JSON-RPC (`execute_kw`), which needs `login` (the key's user). `protocol: 'json2' | 'jsonrpc'` pins one.
-- **Detected, not assumed.** `fields_get` tells which modules are installed: `stock` (free stock), `website_sale` (`is_published`, public categories), the storable flag (`is_storable` in 18+, `detailed_type` before) and the tax "price included" flag.
+- **JSON-2 first.** Odoo 19+ is read through `POST /json/2/<model>/<method>` with the key as `bearer` and the database in `X-Odoo-Database`. An older Odoo answers 404 there, or redirects to its login page when it has a website, and the client switches to JSON-RPC (`execute_kw`), which needs `login` (the key's user). `protocol: 'json2' | 'jsonrpc'` pins one.
+- **Detected, not assumed.** `fields_get` tells which modules are installed: `stock` (free stock), `website_sale` (`is_published`, public categories), the storable flag (`is_storable` in 18+, `detailed_type` before) and the tax "price included" flag (`price_include`, which since 18 also follows the company's default).
 - Requests go through `@intijs/core/http`: a time limit, typed errors, and Odoo's own message in the error.
 
 ## Products
@@ -78,6 +78,6 @@ Odoo 19 keys have an expiration date, capped by the user's groups (90 days for m
 
 ## Checked against a real Odoo
 
-`node scripts/odoo-check.mjs 19` and `node scripts/odoo-check.mjs 20` start a throwaway Odoo in Docker with `sale_management`, `stock` and `website_sale`, and check reading, filters, taxes, free stock, variants, images, purges, orders, the JSON-RPC fallback and a key rotation.
+`node scripts/odoo-check.mjs 19` (or `18`, or `20`) starts a throwaway Odoo in Docker with `sale_management`, `stock` and `website_sale`, and checks reading, filters, taxes, free stock, variants, images, purges, orders, the JSON-RPC fallback and a key rotation (19 and later).
 
 MIT

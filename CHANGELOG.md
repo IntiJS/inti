@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### `create-inti`: projects install again, on Astro 7.5
+
+- **Astro `~7.5.3` and `@astrojs/node` `~11.2.2`, pinned together.** Astro was pinned to 7.3 and the adapter was not: since `@astrojs/node` 11.2 needs Astro 7.5, `npm install` failed with `ERESOLVE` in every new project.
+- **Node 22.23.4 or later**, which Astro 7.5 requires. `create-inti` checks it down to the patch, and says so before writing anything.
+
 ### New: `@intijs/adapter-medusa`, a Medusa catalog for stores
 
 - **`medusaCatalogSource`** reads Medusa 2's Store API with a publishable key: products by handle, variants with their options, prices of a region (with or without the taxes Medusa computes), stock of the key's sales channel, product categories as collections (a category lists its descendants), translated fields through `x-medusa-locale`, and the sitemap.
@@ -23,15 +28,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### New: `@intijs/adapter-odoo`, an Odoo catalog for stores
 
-- **JSON-2 with a JSON-RPC fallback.** Odoo 19+ is read through `/json/2/<model>/<method>`; an older Odoo is detected by its 404 and read through `execute_kw` with the key's login.
+- **JSON-2 with a JSON-RPC fallback.** Odoo 19+ is read through `/json/2/<model>/<method>`; an older Odoo is detected by its 404, or by the login page an Odoo 18 with a website answers, and used through `execute_kw` with the key's login, orders included.
 - **Keys that expire, rotated.** `envKeyStore` switches to `INTI_ODOO_API_KEY_NEXT` when the current key is refused; `rotateOdooKey` / `rotateIfExpiring` generate the next key with Odoo's own API, store it, then revoke the old one.
-- **Detected with `fields_get`**: stock, website, the storable flag (18+ or 17) and the tax "price included" flag.
+- **Detected with `fields_get`**: stock, website, the storable flag (18+ or 17) and the tax "price included" flag, which follows the company's default since Odoo 18.
 - **`odooCatalogSource`**: products, variants with their options, categories, free stock (`free_qty`), prices with or without taxes, published products only, identity by internal reference (never the variant id), listing with search, category, price range, stock and attribute filters, and the sitemap.
 - **`odooImageRoute`**: images from the site's origin for published products only, no SVG, `immutable` with a versioned URL; binary fields are read as Odoo 19 sends them (base64) and as Odoo 20 does (`{ content, size }`).
 - **`odooPurgeRoute`**: Odoo's webhook payload, authenticated by a token in the URL, drops the product and the listings.
 - **`createOdooOrder`**: a quotation from the cart, with only references and quantities; Odoo prices it.
 - **`create-inti --cms odoo`**: a store with pages in the local store, product and category routes, the image proxy, the purge route, a sitemap index and tallao islands (gallery, variant picker, cart with the order form).
-- **`npm run test:odoo`** checks all of it against Odoo 19 and 20 in Docker, and CI runs both.
+- **`npm run test:odoo`** checks all of it against Odoo 19 and 20 in Docker, and CI runs both. `node scripts/odoo-check.mjs 18` checks the JSON-RPC path on an Odoo without JSON-2.
 
 ### Kitsuden: cached pages that cost nothing, writes that cannot overwrite
 
